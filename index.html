@@ -661,10 +661,29 @@ body.interaction-mode #overlay {
     backdrop-filter: none;
 }
 body.interaction-mode a-scene { visibility: hidden; }
+/* 開場歡迎頁 */
+#welcome { position:fixed; inset:0; z-index:99999; overflow:auto; display:flex; align-items:center; justify-content:center; padding:18px; background:linear-gradient(155deg,#dcebc7,#b9dce1); }
+#welcome[hidden] { display:none; }
+#welcomeCard { margin:auto; width:100%; max-width:520px; background:#fff3d5; border:4px solid #a96b29; border-radius:28px; padding:18px; text-align:center; box-shadow:0 6px 18px #0003; }
+#welcomeCard h1 { background:#b87936; color:#fff7dc; border-radius:16px; padding:12px; }
+#introVideo { width:100%; aspect-ratio:16/9; background:#263a32; border-radius:14px; display:block; }
+body.welcome-mode #header, body.welcome-mode #hint, body.welcome-mode a-scene { visibility:hidden; }
 </style>
 </head>
 
-<body>
+<body class="welcome-mode">
+<section id="welcome">
+  <div id="welcomeCard">
+    <h1>🐟 魚兒不足</h1>
+    <p>一新里 AI × AR 生態探索之旅</p>
+    <video id="introVideo" src="./assets/intro.mp4" controls autoplay muted playsinline preload="metadata"></video>
+    <p class="small">影片預設靜音播放，可點擊播放器開啟聲音。</p>
+    <h2>準備好展開冒險了嗎？</h2>
+    <p>跟著白魚的腳步，一起探索一新里的生態故事！</p>
+    <button id="beginAdventure" onclick="beginAdventure()">🐟 開始我的生態冒險</button>
+    <p class="small" id="welcomeStatus">AI 智慧導覽 × AR 擴增實境 × 生態保育</p>
+  </div>
+</section>
 
 <div id="header">
     <div class="badge">🐟 魚兒不足</div>
@@ -682,7 +701,7 @@ body.interaction-mode a-scene { visibility: hidden; }
 </div>
 
 <a-scene
-    mindar-image="imageTargetSrc: ./assets/targets.mind;"
+    mindar-image="imageTargetSrc: ./assets/targets.mind; autoStart: false;"
     color-space="sRGB"
     renderer="colorManagement: true"
     vr-mode-ui="enabled: false"
@@ -837,7 +856,7 @@ const hint = document.getElementById("hint");
 const target = document.getElementById("target");
 const interactBtn = document.getElementById("interactBtn");
 const arScene = document.querySelector("a-scene");
-let cameraStopped = false;
+let cameraStopped = true;
 let cameraStarting = false;
 
 arScene.addEventListener("arReady", () => {
@@ -848,6 +867,32 @@ arScene.addEventListener("arError", () => {
     cameraStarting = false;
     if (!dialogOpen) hint.innerText = "相機無法啟動，請確認權限後重新整理網頁。";
 });
+
+function beginAdventure() {
+    const status = document.getElementById("welcomeStatus");
+    if (!arScene.hasLoaded || !arScene.systems["mindar-image-system"]) {
+        status.textContent = "AR 正在載入，請稍候再點一次。";
+        return;
+    }
+    if (cameraStarting) return;
+    document.getElementById("introVideo").pause();
+    document.getElementById("welcome").hidden = true;
+    document.body.classList.remove("welcome-mode");
+    hint.innerText = "正在開啟相機……";
+    cameraStarting = true;
+    cameraStopped = false;
+    try {
+        Promise.resolve(arScene.systems["mindar-image-system"].start()).catch(error => {
+            cameraStarting = false;
+            hint.innerText = "相機無法啟動，請確認權限後重新整理網頁。";
+            console.error(error);
+        });
+    } catch (error) {
+        cameraStarting = false;
+        hint.innerText = "相機無法啟動，請確認權限後重新整理網頁。";
+        console.error(error);
+    }
+}
 
 function saveData() {
     localStorage.setItem("whitefishPointsV2", points);
