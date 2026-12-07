@@ -1,0 +1,1413 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>魚兒不足｜AR 生態探索</title>
+
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    color: #754515;
+}
+
+#header {
+    position: fixed;
+    top: 15px;
+    left: 12px;
+    right: 12px;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.badge {
+    background: #fff0cb;
+    border: 3px solid #bd873c;
+    border-radius: 20px;
+    padding: 10px 14px;
+    font-weight: bold;
+    box-shadow: 0 4px 8px #0003;
+}
+
+#hint {
+    position: fixed;
+    bottom: 20px;
+    left: 5%;
+    width: 90%;
+    background: #fff3d5;
+    border: 3px solid #bd873c;
+    border-radius: 20px;
+    padding: 15px;
+    text-align: center;
+    z-index: 10;
+    pointer-events: none;
+}
+
+#interactBtn {
+    display: none;
+    position: fixed;
+    bottom: 100px;
+    left: 10%;
+    width: 80%;
+    z-index: 15;
+}
+
+#overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0005;
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+#dialog {
+    width: 100%;
+    max-width: 440px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fff3d5;
+    border: 5px solid #bd873c;
+    border-radius: 28px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 8px 25px #0006;
+}
+
+h1, h2, h3 {
+    margin: 10px 0;
+}
+
+p {
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    margin-top: 10px;
+    border: 2px solid #b87929;
+    border-radius: 18px;
+    background: linear-gradient(#ffe69b, #ffc44c);
+    color: #754515;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #b87929;
+}
+
+button:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+button:disabled {
+    background: #ddd;
+    color: #888;
+    border-color: #aaa;
+    box-shadow: none;
+    cursor: default;
+}
+
+.secondary {
+    background: #e0edcf;
+    border-color: #83a45d;
+    box-shadow: 0 3px 0 #83a45d;
+}
+
+.fish-img {
+    width: 160px;
+    max-width: 60%;
+    animation: floating 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes floating {
+    from { transform: translateY(-5px); }
+    to { transform: translateY(5px); }
+}
+
+.mission {
+    background: #fffaf0;
+    border: 2px solid #d5ab68;
+    border-radius: 18px;
+    padding: 14px;
+    margin: 12px 0;
+}
+
+.progress {
+    height: 12px;
+    background: #e6d8bc;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: #81b94d;
+    border-radius: 20px;
+}
+
+.question {
+    background: #fffdf3;
+    border: 2px solid #d5ab68;
+    border-radius: 20px;
+    padding: 15px;
+    color: #20516b;
+    font-size: 21px;
+    font-weight: bold;
+    line-height: 1.6;
+}
+
+.answer {
+    background: #fffdf3;
+    color: #20516b;
+}
+
+.score {
+    font-size: 38px;
+    font-weight: bold;
+    color: #d68b16;
+    margin: 20px 0;
+}
+
+.small {
+    font-size: 13px;
+    color: #91754c;
+}
+
+.ticket {
+    background: #fffdf3;
+    border: 3px dashed #bd873c;
+    border-radius: 18px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+/* ===== 魚兒不足：遊戲介面美化 ===== */
+
+body {
+    font-family: "Microsoft JhengHei", sans-serif;
+    color: #70431f;
+}
+
+/* 頂部標題與積分 */
+
+#header {
+    top: 18px;
+    gap: 10px;
+}
+
+.badge {
+    background: linear-gradient(
+        180deg, #fff9e6, #ffdc8b
+    );
+    border: 3px solid #a96b29;
+    border-radius: 30px;
+    padding: 12px 16px;
+    font-size: 17px;
+    box-shadow:
+        inset 0 2px 0 #ffffff,
+        0 4px 0 #70431f,
+        0 6px 12px #0004;
+}
+
+/* AR 底部提示 */
+
+#hint {
+    background: linear-gradient(
+        #fffbed, #ffe8b5
+    );
+    border: 3px solid #bb823e;
+    border-radius: 25px;
+    font-weight: bold;
+    box-shadow: 0 5px 12px #0004;
+}
+
+/* 對話框背景 */
+
+#overlay {
+    background: rgba(15, 40, 30, 0.25);
+    backdrop-filter: blur(2px);
+}
+
+/* 遊戲主要視窗 */
+
+#dialog {
+    background:
+        radial-gradient(
+            circle at 10% 0%,
+            #ffffff99,
+            transparent 35%
+        ),
+        linear-gradient(
+            160deg, #fffbed, #ffe8b8
+        );
+
+    border: 5px solid #a96b29;
+    border-radius: 30px;
+    padding: 22px 18px;
+    max-height: 85dvh;
+
+    box-shadow:
+        inset 0 0 0 3px #fff8df,
+        0 6px 0 #70431f,
+        0 12px 30px #0005;
+
+    animation: popIn 0.3s ease-out;
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* 木質遊戲標題 */
+
+#dialog > h1 {
+    background: repeating-linear-gradient(
+        5deg,
+        #b87936 0px,
+        #c98b48 18px,
+        #d69b55 20px,
+        #bd803c 38px
+    );
+
+    color: #fff7dc;
+    border: 3px solid #8a501f;
+    border-radius: 18px;
+    padding: 14px 8px;
+    font-size: 27px;
+    letter-spacing: 2px;
+
+    text-shadow:
+        2px 2px 0 #754515;
+
+    box-shadow:
+        inset 0 2px 0 #f5cc8c,
+        0 4px 0 #754515;
+}
+
+#dialog h2 {
+    font-size: 25px;
+    font-weight: 900;
+    color: #754515;
+}
+
+#dialog p {
+    line-height: 1.7;
+    letter-spacing: 0.5px;
+}
+
+/* 金黃色遊戲按鈕 */
+
+button {
+    background: linear-gradient(
+        180deg,
+        #fff0a3 0%,
+        #ffda57 45%,
+        #ffb92e 100%
+    );
+
+    border: 3px solid #a86a20;
+    border-radius: 30px;
+    padding: 15px 12px;
+    font-size: 18px;
+    letter-spacing: 1px;
+    font-weight: 900;
+
+    box-shadow:
+        inset 0 3px 0 #ffffff80,
+        0 5px 0 #a86a20,
+        0 7px 10px #0002;
+
+    transition:
+        transform 0.15s,
+        filter 0.15s;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+/* 綠色返回按鈕 */
+
+.secondary {
+    background: linear-gradient(
+        #eaf5ce, #b6d98b
+    );
+    border-color: #72984b;
+    color: #42612c;
+    box-shadow: 0 4px 0 #72984b;
+}
+
+/* 積分不足的按鈕 */
+
+button:disabled {
+    background: #e6e1d6;
+    border-color: #b9b1a2;
+    color: #938b7c;
+    box-shadow: none;
+}
+
+/* 白魚角色 */
+
+.fish-img {
+    width: 180px;
+    max-width: 65%;
+    filter: drop-shadow(
+        0 6px 5px #70431f30
+    );
+}
+
+/* 探索任務卡片 */
+
+.mission {
+    background: linear-gradient(
+        #fffdf5, #fff0cb
+    );
+
+    border: 3px solid #c59150;
+    border-radius: 22px;
+    padding: 16px;
+    margin: 18px 0;
+
+    box-shadow:
+        inset 0 2px 0 #ffffff,
+        0 4px 0 #c59150;
+}
+
+.mission h3 {
+    font-size: 21px;
+    color: #754515;
+}
+
+.mission p {
+    font-size: 15px;
+}
+
+/* 任務進度條 */
+
+.progress {
+    height: 15px;
+    background: #e3d3b5;
+    border: 2px solid #c4ac86;
+    border-radius: 30px;
+}
+
+.progress-fill {
+    background: linear-gradient(
+        #c4e98d, #79b746
+    );
+    box-shadow: inset 0 2px 0 #ffffff66;
+    transition: width 0.4s;
+}
+
+/* 問答題目 */
+
+.question {
+    background: linear-gradient(
+        #fffdf5, #fff0c7
+    );
+
+    border: 3px solid #c59150;
+    border-radius: 24px;
+    padding: 22px 15px;
+    margin: 15px 0;
+
+    color: #174f70;
+    font-size: 23px;
+    font-weight: 900;
+
+    box-shadow:
+        inset 0 -5px 0 #9adcf1,
+        0 5px 0 #c59150;
+}
+
+/* A、B、C 選項 */
+
+.answer {
+    background: linear-gradient(
+        #ffffff, #fff2cf
+    );
+
+    color: #20516b;
+    border: 3px solid #b9a06b;
+    border-left: 9px solid #42a8dc;
+    border-radius: 22px;
+    margin-top: 15px;
+    text-align: left;
+    padding: 16px;
+
+    box-shadow: 0 4px 0 #b9a06b;
+}
+
+.answer:nth-of-type(2) {
+    border-left-color: #79b746;
+}
+
+.answer:nth-of-type(3) {
+    border-left-color: #f4a038;
+}
+
+/* 答對與積分獎勵 */
+
+.score {
+    background: linear-gradient(
+        #fff9dc, #ffe19a
+    );
+
+    border: 3px solid #d59a2e;
+    border-radius: 30px;
+    padding: 18px 8px;
+
+    font-size: 40px;
+    font-weight: 900;
+    color: #9c5a13;
+
+    box-shadow:
+        inset 0 3px 0 #ffffff,
+        0 0 20px #ffd65c66,
+        0 4px 0 #b87929;
+}
+
+/* 電子兌換券 */
+
+.ticket {
+    background: linear-gradient(
+        135deg, #fffdf4, #ffe4a3
+    );
+
+    border: 3px dashed #b87929;
+    border-radius: 18px;
+    padding: 25px 15px;
+
+    box-shadow: 0 4px 10px #70431f22;
+}
+
+.ticket h2 {
+    color: #c75b20;
+    font-size: 30px;
+}
+
+.ticket h3 {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    letter-spacing: 3px;
+}
+
+/* 手機畫面調整 */
+
+@media (max-width: 480px) {
+    #dialog {
+        padding: 18px 14px;
+    }
+
+    #dialog > h1 {
+        font-size: 24px;
+    }
+
+    .question {
+        font-size: 21px;
+    }
+
+    button {
+        font-size: 17px;
+    }
+
+    .badge {
+        font-size: 14px;
+        padding: 10px 12px;
+    }
+}
+
+
+/* ===== AI 白魚智慧導覽員 ===== */
+
+.ai-button {
+    background: linear-gradient(
+        #e0f5ff, #8ed0ec
+    );
+    border-color: #528fae;
+    color: #20516b;
+    box-shadow: 0 5px 0 #528fae;
+}
+
+#chatBox {
+    height: 240px;
+    overflow-y: auto;
+    background: #edf6f8;
+    border: 3px solid #a5c9d9;
+    border-radius: 20px;
+    padding: 12px;
+    margin: 12px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.chat-ai,
+.chat-user {
+    max-width: 90%;
+    padding: 12px 15px;
+    border-radius: 18px;
+    font-size: 15px;
+    line-height: 1.7;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    flex-shrink: 0;
+}
+
+.chat-ai {
+    background: white;
+    color: #20516b;
+    border: 2px solid #b5d8e7;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-user {
+    background: #d9edbc;
+    color: #42612c;
+    border: 2px solid #a6c879;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+}
+
+.quick-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0;
+}
+
+.quick-questions button {
+    width: auto;
+    margin: 0;
+    padding: 8px 12px;
+    font-size: 12px;
+    background: #fffdf3;
+    border: 2px solid #d5ab68;
+    border-radius: 20px;
+    box-shadow: none;
+    letter-spacing: 0;
+}
+
+.chat-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+#aiInput {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #bd873c;
+    border-radius: 25px;
+    background: white;
+    color: #20516b;
+    font-size: 16px;
+    outline: none;
+}
+
+#aiInput:focus {
+    border-color: #528fae;
+}
+
+#sendAI {
+    width: 48px;
+    flex-shrink: 0;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border-radius: 50%;
+    font-size: 23px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="header">
+    <div class="badge">🐟 魚兒不足</div>
+    <div class="badge" id="points">🪙 0 積分</div>
+</div>
+
+<div id="hint">請將相機對準辨識圖片</div>
+
+<button id="interactBtn" onclick="showIntro()">
+    🐟 與白魚互動
+</button>
+
+<div id="overlay">
+    <div id="dialog"></div>
+</div>
+
+<a-scene
+    mindar-image="imageTargetSrc: ./assets/targets.mind;"
+    color-space="sRGB"
+    renderer="colorManagement: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+        <img id="whitefish" src="./assets/whitefish.png">
+    </a-assets>
+
+    <a-camera
+        position="0 0 0"
+        look-controls="enabled: false">
+    </a-camera>
+
+    <a-entity id="target"
+        mindar-image-target="targetIndex: 0">
+
+        <a-entity
+            position="-0.2 0 0.15"
+            animation="property: position;
+                       from: -0.2 0 0.15;
+                       to: 0.2 0 0.15;
+                       dir: alternate;
+                       loop: true;
+                       dur: 2500;
+                       easing: easeInOutSine">
+
+            <a-image
+                src="#whitefish"
+                width="0.7"
+                height="0.45"
+                material="transparent: true;
+                          alphaTest: 0.01;
+                          shader: flat"
+                animation="property: position;
+                           from: 0 -0.05 0;
+                           to: 0 0.05 0;
+                           dir: alternate;
+                           loop: true;
+                           dur: 1200;
+                           easing: easeInOutSine">
+            </a-image>
+
+        </a-entity>
+    </a-entity>
+</a-scene>
+
+<script>
+
+const missions = [
+    {
+        title: "🐟 認識台灣白魚",
+        description: "探索白魚的生活環境與保育知識",
+        questions: [
+            {
+                q: "台灣白魚屬於哪一類魚類？",
+                a: ["淡水魚", "海水魚", "深海魚"],
+                correct: 0,
+                explain: "台灣白魚是台灣珍貴的原生淡水魚類。"
+            },
+            {
+                q: "哪一種環境較有助於白魚生存？",
+                a: ["受到污染的水域", "水質良好的淡水環境", "充滿垃圾的水溝"],
+                correct: 1,
+                explain: "維持良好的水質與適合的棲地，是保育的重要工作。"
+            },
+            {
+                q: "哪一種行為有助於白魚保育？",
+                a: ["任意捕捉白魚", "將垃圾丟入溪流", "維護白魚的生活環境"],
+                correct: 2,
+                explain: "保護棲地，才能讓白魚擁有適合生活的環境。"
+            },
+            {
+                q: "為什麼需要持續進行白魚保育？",
+                a: ["維護生物多樣性", "增加水域垃圾", "減少自然生態"],
+                correct: 0,
+                explain: "保育原生物種有助於維護生物多樣性。"
+            }
+        ]
+    },
+    {
+        title: "🌿 白魚的家",
+        description: "認識撈水草與棲地維護體驗",
+        questions: [
+            {
+                q: "整理白魚的家時，可以參與哪一項活動？",
+                a: ["捕捉白魚", "在社區人員指導下撈水草", "將垃圾丟進水中"],
+                correct: 1,
+                explain: "透過社區安排的撈水草體驗，可以認識棲地維護工作。"
+            },
+            {
+                q: "參與撈水草活動時，應該如何進行？",
+                a: ["依照社區人員的指引", "自行清除所有水草", "隨意進入水域"],
+                correct: 0,
+                explain: "適當的水草管理需要依照現場環境與社區人員的指導。"
+            },
+            {
+                q: "棲地保育需要什麼樣的努力？",
+                a: ["只整理一次", "完全不需要管理", "持續照顧與維護"],
+                correct: 2,
+                explain: "保育不只是一次性的活動，而是持續的環境照顧。"
+            }
+        ]
+    },
+    {
+        title: "🌱 魚筊共生",
+        description: "認識友善耕作與茭白筍採收",
+        questions: [
+            {
+                q: "哪一種耕作方式有助於維護白魚棲地？",
+                a: ["大量使用農藥", "友善耕作", "將廢水排入溪流"],
+                correct: 1,
+                explain: "友善耕作有助於減少農業活動對水域環境的影響。"
+            },
+            {
+                q: "來到一新里，可以透過哪項活動認識在地農業？",
+                a: ["茭白筍採收體驗", "捕捉白魚", "破壞農田"],
+                correct: 0,
+                explain: "透過社區安排的茭白筍採收體驗，可以認識在地農業。"
+            },
+            {
+                q: "如何同時支持地方經濟與生態保育？",
+                a: ["破壞自然環境", "拒絕認識在地產業", "支持在地友善農產品"],
+                correct: 2,
+                explain: "支持友善農產品，有助於連結地方產業與生態保育。"
+            }
+        ]
+    }
+];
+
+let points = Number(
+    localStorage.getItem("whitefishPointsV2") || 0
+);
+
+let completed = JSON.parse(
+    localStorage.getItem("whitefishCompletedV2") || "[]"
+);
+
+let coupons = JSON.parse(
+    localStorage.getItem("whitefishCouponsV2") || "[]"
+);
+
+let currentMission = 0;
+let currentQuestion = 0;
+let targetVisible = false;
+let dialogOpen = false;
+let locked = false;
+
+const dialog = document.getElementById("dialog");
+const overlay = document.getElementById("overlay");
+const hint = document.getElementById("hint");
+const target = document.getElementById("target");
+const interactBtn = document.getElementById("interactBtn");
+
+function saveData() {
+    localStorage.setItem("whitefishPointsV2", points);
+    localStorage.setItem(
+        "whitefishCompletedV2",
+        JSON.stringify(completed)
+    );
+    localStorage.setItem(
+        "whitefishCouponsV2",
+        JSON.stringify(coupons)
+    );
+
+    document.getElementById("points").innerText =
+        "🪙 " + points + " 積分";
+}
+
+saveData();
+
+target.addEventListener("targetFound", function () {
+    targetVisible = true;
+
+    if (!dialogOpen) {
+        interactBtn.style.display = "block";
+        hint.innerText = "發現白魚了！快來與牠互動";
+    }
+});
+
+target.addEventListener("targetLost", function () {
+    targetVisible = false;
+    interactBtn.style.display = "none";
+    hint.innerText = "請將相機對準辨識圖片";
+});
+
+function openDialog() {
+    dialogOpen = true;
+    overlay.style.display = "flex";
+    interactBtn.style.display = "none";
+    hint.style.display = "none";
+}
+
+function closeDialog() {
+    dialogOpen = false;
+    overlay.style.display = "none";
+    hint.style.display = "block";
+
+    interactBtn.style.display =
+        targetVisible ? "block" : "none";
+
+    hint.innerText = targetVisible
+        ? "發現白魚了！快來與牠互動"
+        : "請將相機對準辨識圖片";
+}
+
+function showIntro() {
+    openDialog();
+
+    dialog.innerHTML = `
+        <img class="fish-img" src="./assets/whitefish.png">
+
+        <h2>嗨！我是台灣白魚！</h2>
+
+        <p>歡迎來到埔里一新里！</p>
+
+        <p>
+            跟著我一起認識白魚的家、
+            魚筊共生與友善農業吧！
+        </p>
+
+        <p>完成探索任務，還可以累積積分兌換在地好禮喔！</p>
+
+        <button onclick="showMissions()">開始探索</button>
+
+        <button class="secondary" onclick="closeDialog()">
+            返回 AR
+        </button>
+    `;
+}
+
+function showMissions() {
+    openDialog();
+
+    let html = `
+        <h1>🌿 生態探索任務</h1>
+        <p>我的積分：${points} 分</p>
+        <p>總進度：${completed.length} / 10 題</p>
+
+        <div class="progress">
+            <div class="progress-fill"
+                 style="width:${completed.length * 10}%">
+            </div>
+        </div>
+    `;
+
+    missions.forEach((mission, index) => {
+
+        const count = mission.questions.filter(
+            (_, q) => completed.includes(index + "-" + q)
+        ).length;
+
+        const total = mission.questions.length;
+
+        html += `
+            <div class="mission">
+                <h3>${mission.title}</h3>
+                <p>${mission.description}</p>
+
+                <div class="progress">
+                    <div class="progress-fill"
+                        style="width:${count / total * 100}%">
+                    </div>
+                </div>
+
+                <p>完成進度：${count} / ${total}</p>
+
+                <button onclick="startMission(${index})">
+                    ${count === total ? "再次複習" : "開始挑戰"}
+                </button>
+            </div>
+        `;
+    });
+
+    html += `
+       <button class="ai-button" onclick="showAI()">
+    💬 AI 白魚智慧導覽員
+</button> 
+    <button onclick="showShop()">🎁 積分兌換所</button>
+
+        <button class="secondary" onclick="closeDialog()">
+            返回 AR 探索
+        </button>
+    `;
+
+    dialog.innerHTML = html;
+}
+
+function startMission(index) {
+    currentMission = index;
+    currentQuestion = 0;
+    showQuestion();
+}
+
+function showQuestion() {
+    locked = false;
+
+    const mission = missions[currentMission];
+    const question = mission.questions[currentQuestion];
+
+    dialog.innerHTML = `
+        <img class="fish-img" src="./assets/whitefish.png">
+
+        <h3>${mission.title}</h3>
+
+        <p>
+            第 ${currentQuestion + 1} 題 /
+            共 ${mission.questions.length} 題
+        </p>
+
+        <div class="question">${question.q}</div>
+
+        ${question.a.map((answer, index) => `
+            <button class="answer"
+                onclick="checkAnswer(${index})">
+                ${["A", "B", "C"][index]}. ${answer}
+            </button>
+        `).join("")}
+
+        <button class="secondary" onclick="showMissions()">
+            返回任務選單
+        </button>
+    `;
+}
+
+function checkAnswer(index) {
+    if (locked) return;
+    locked = true;
+
+    const question =
+        missions[currentMission].questions[currentQuestion];
+
+    const id = currentMission + "-" + currentQuestion;
+
+    if (index === question.correct) {
+
+        let reward = 0;
+
+        if (!completed.includes(id)) {
+            completed.push(id);
+            points += 10;
+            reward = 10;
+            saveData();
+        }
+
+        dialog.innerHTML = `
+            <h1>🎉 答對了！</h1>
+
+            <img class="fish-img" src="./assets/whitefish.png">
+
+            <div class="score">+${reward} 積分</div>
+
+            <p>
+                ${reward === 0
+                    ? "這題已經領取過積分囉！"
+                    : "恭喜獲得積分！"}
+            </p>
+
+            <p>${question.explain}</p>
+
+            <button onclick="nextQuestion()">
+                繼續挑戰 →
+            </button>
+        `;
+
+    } else {
+
+        dialog.innerHTML = `
+            <h1>💪 再接再厲！</h1>
+
+            <img class="fish-img" src="./assets/whitefish.png">
+
+            <p>差一點點！再想想看吧！</p>
+
+            <button onclick="showQuestion()">
+                再試一次
+            </button>
+
+            <button class="secondary" onclick="showMissions()">
+                返回任務選單
+            </button>
+        `;
+    }
+}
+
+function nextQuestion() {
+    currentQuestion++;
+
+    if (
+        currentQuestion <
+        missions[currentMission].questions.length
+    ) {
+        showQuestion();
+    } else {
+        dialog.innerHTML = `
+            <h1>🏆 任務完成！</h1>
+
+            <img class="fish-img" src="./assets/whitefish.png">
+
+            <h2>${missions[currentMission].title}</h2>
+
+            <p>恭喜你完成這項生態探索任務！</p>
+
+            <div class="score">${points} 積分</div>
+
+            <button onclick="showMissions()">
+                挑戰其他任務
+            </button>
+
+            <button onclick="showShop()">
+                前往積分兌換所
+            </button>
+        `;
+    }
+}
+
+const rewards = [
+    {name: "明信片一張", cost: 100, icon: "🖼️"},
+    {name: "30 元折價券", cost: 200, icon: "🎟️"},
+    {name: "文創小物", cost: 300, icon: "🛍️"}
+];
+
+function showShop() {
+    openDialog();
+
+    dialog.innerHTML = `
+        <h1>🎁 積分兌換所</h1>
+
+        <p>累積積分，兌換在地好禮！</p>
+
+        <div class="score">🪙 ${points} 分</div>
+
+        ${rewards.map((reward, index) => `
+            <div class="mission">
+                <h1>${reward.icon}</h1>
+                <h2>${reward.cost} 積分</h2>
+                <p>${reward.name}</p>
+
+                <button
+                    ${points < reward.cost ? "disabled" : ""}
+                    onclick="redeem(${index})">
+
+                    ${points < reward.cost
+                        ? "積分不足"
+                        : "立即兌換"}
+                </button>
+            </div>
+        `).join("")}
+
+        <button onclick="showCoupons()">我的兌換券</button>
+
+        <button class="secondary" onclick="showMissions()">
+            返回任務選單
+        </button>
+
+        <p class="small">目前為競賽展示版本，非正式商品兌換服務。</p>
+    `;
+}
+
+function redeem(index) {
+    const reward = rewards[index];
+
+    if (points < reward.cost) return;
+
+    if (!confirm("確定使用 " + reward.cost + " 積分兌換嗎？")) {
+        return;
+    }
+
+    points -= reward.cost;
+
+    const coupon = {
+        name: reward.name,
+        code: "WF-" + Date.now().toString(36).toUpperCase()
+    };
+
+    coupons.push(coupon);
+    saveData();
+
+    showTicket(coupon);
+}
+
+function showTicket(coupon) {
+    dialog.innerHTML = `
+        <h1>🎉 兌換成功！</h1>
+
+        <img class="fish-img" src="./assets/whitefish.png">
+
+        <div class="ticket">
+            <h2>${coupon.name}</h2>
+
+            <p>兌換序號</p>
+
+            <h3>${coupon.code}</h3>
+
+            <p class="small">DEMO｜競賽展示用</p>
+        </div>
+
+        <p>剩餘積分：${points} 分</p>
+
+        <button onclick="showShop()">
+            返回積分兌換所
+        </button>
+
+        <button class="secondary" onclick="showMissions()">
+            返回任務選單
+        </button>
+    `;
+}
+
+function showCoupons() {
+    dialog.innerHTML = `
+        <h1>我的兌換券</h1>
+
+        ${coupons.length === 0
+            ? "<p>目前還沒有兌換券喔！</p>"
+            : coupons.map(coupon => `
+                <div class="ticket">
+                    <h3>${coupon.name}</h3>
+                    <p>${coupon.code}</p>
+                    <p class="small">展示用兌換券</p>
+                </div>
+            `).join("")
+        }
+
+        <button onclick="showShop()">
+            返回積分兌換所
+        </button>
+    `;
+}
+
+
+const AI_URL =
+    "https://whitefish-ai.axxxa0311.workers.dev/";
+
+let aiMessages = [
+    {
+        role: "ai",
+        text: "嗨！我是你的AI白魚小導遊！有關一新里、白魚保育、魚筊共生或茭白筍的問題，都可以問我喔！"
+    }
+];
+
+let aiLoading = false;
+
+function showAI() {
+    openDialog();
+
+    dialog.innerHTML = `
+        <h1>AI 白魚智慧導覽員</h1>
+
+        <img class="fish-img"
+             src="./assets/whitefish.png">
+
+        <div id="chatBox"></div>
+
+        <p class="small">不知道要問什麼嗎？試試看：</p>
+
+        <div class="quick-questions">
+
+            <button onclick="askAI('什麼是魚筊共生？')">
+                什麼是魚筊共生？
+            </button>
+
+            <button onclick="askAI('為什麼要撈水草？')">
+                為什麼要撈水草？
+            </button>
+
+            <button onclick="askAI('台灣白魚住在哪裡？')">
+                台灣白魚住在哪裡？
+            </button>
+
+            <button onclick="askAI('如何參與茭白筍採收？')">
+                如何參與茭白筍採收？
+            </button>
+
+        </div>
+
+        <form id="aiForm" class="chat-input">
+
+            <input
+                id="aiInput"
+                type="text"
+                maxlength="300"
+                autocomplete="off"
+                placeholder="輸入你的問題……">
+
+            <button id="sendAI" type="submit">
+                ➤
+            </button>
+
+        </form>
+
+        <p class="small">
+            AI 回答僅供生態導覽參考，
+            請勿輸入個人資料。
+        </p>
+
+        <button class="secondary"
+                onclick="showMissions()">
+            返回任務選單
+        </button>
+    `;
+
+    document.getElementById("aiForm")
+        .addEventListener("submit", function(event) {
+            event.preventDefault();
+            askAI();
+        });
+
+    renderChat();
+}
+
+function renderChat() {
+
+    const chatBox =
+        document.getElementById("chatBox");
+
+    if (!chatBox) return;
+
+    chatBox.replaceChildren();
+
+    aiMessages.forEach(message => {
+
+        const bubble = document.createElement("div");
+
+        bubble.className =
+            message.role === "ai"
+                ? "chat-ai"
+                : "chat-user";
+
+        bubble.textContent =
+            (message.role === "ai" ? "🐟 " : "") +
+            message.text;
+
+        chatBox.appendChild(bubble);
+    });
+
+    if (aiLoading) {
+
+        const loading = document.createElement("div");
+
+        loading.className = "chat-ai";
+
+        loading.textContent =
+            "🐟 白魚正在思考中……";
+
+        chatBox.appendChild(loading);
+    }
+
+    const sendButton =
+        document.getElementById("sendAI");
+
+    if (sendButton) {
+        sendButton.disabled = aiLoading;
+    }
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+async function askAI(presetQuestion) {
+
+    if (aiLoading) return;
+
+    const input =
+        document.getElementById("aiInput");
+
+    const question =
+        (presetQuestion || input?.value || "").trim();
+
+    if (!question || question.length > 300) return;
+
+    aiMessages.push({
+        role: "user",
+        text: question
+    });
+
+    if (input) input.value = "";
+
+    aiLoading = true;
+
+    renderChat();
+
+    try {
+
+        const response = await fetch(AI_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                question: question
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success && data.answer) {
+
+            aiMessages.push({
+                role: "ai",
+                text: data.answer.replace(/\*\*/g, "")
+            });
+
+        } else {
+
+            aiMessages.push({
+                role: "ai",
+                text: data.error ||
+                    "我現在有點忙，請稍後再問我喔！"
+            });
+        }
+
+    } catch (error) {
+
+        aiMessages.push({
+            role: "ai",
+            text: "目前無法連線，請確認網路後再試一次。"
+        });
+
+    } finally {
+
+        aiLoading = false;
+
+        renderChat();
+    }
+}
+
+</script>
+
+</body>
+</html>
